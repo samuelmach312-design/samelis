@@ -35,10 +35,7 @@ function Home() {
               <span>✓ M-Pesa Till 6880156</span><span>✓ Free Delivery Nairobi</span><span>✓ Easy Returns</span>
             </div>
           </div>
-          <div className="hero-right">
-            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80&auto=format&fit=crop" alt="Nike" />
-            <div className="hero-float">Nike Verified • KES 3,999</div>
-          </div>
+          
         </div>
       </div>
 
@@ -102,3 +99,4 @@ export default function App(){
     </BrowserRouter>
   )
 }
+
