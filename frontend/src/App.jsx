@@ -78,14 +78,12 @@ export default function App(){
   return (
     <BrowserRouter>
       <Header />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/products" element={<Home />} />
-        <Route path="*" element={<Home />} />
-      </Routes>
+      <Routes><Route path="/" element={<Home />} /><Route path="/products" element={<Home />} /><Route path="/cart" element={<CartPage />} /><Route path="/checkout" element={<CheckoutPage />} /><Route path="/orders" element={<CartPage />} /><Route path="/contact" element={<Home />} /><Route path="*" element={<Home />} /></Routes>
     </BrowserRouter>
   )
 }
+
+
 
 
 
