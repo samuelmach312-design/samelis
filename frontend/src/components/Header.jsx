@@ -8,8 +8,7 @@ const ICON = {
   menu: 'M4 7h16M4 12h16M4 17h16',
   close: 'M6 6l12 12M18 6L6 18',
 }
-
-const Icon = ({ name, size = 18 }) => (
+const Icon = ({ name, size = 20 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={ICON[name]} />
   </svg>
@@ -21,7 +20,6 @@ const read = (key, fallback) => {
 
 const navClass = ({ isActive }) =>
   `border-b-2 py-1 text-sm font-medium ${isActive ? 'border-blue-600 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-900'}`
-
 const item = 'block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100'
 
 export default function Header() {
@@ -37,7 +35,6 @@ export default function Header() {
     navigate(`/products?q=${encodeURIComponent(q.trim())}`)
     setMenu(false)
   }
-
   const logout = () => {
     localStorage.removeItem('samelis_user')
     localStorage.removeItem('token')
@@ -53,7 +50,7 @@ export default function Header() {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         aria-label="Search products"
-        placeholder="Search shoes, boots, belts"
+        placeholder="Search shoes, boots, hoods"
         className="h-10 w-full rounded-full border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm outline-none focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-100"
       />
     </form>
@@ -62,27 +59,20 @@ export default function Header() {
   return (
     <>
       <div className="bg-slate-900 text-xs text-slate-100">
-        <div className="mx-auto flex max-w-7xl items-center justify-center gap-6 px-4 py-1.5 sm:justify-between">
+        <div className="mx-auto flex max-w-7xl justify-center gap-6 px-4 py-2 sm:justify-start">
           <span>Free same-day delivery in Nairobi</span>
-          <span className="hidden items-center gap-4 sm:flex">
-            <span>Chuka Town, behind Coop Bank</span>
-            <a href="https://wa.me/254748440035" target="_blank" rel="noopener noreferrer" className="font-medium underline-offset-2 hover:underline">WhatsApp 0748 440 035</a>
-          </span>
+          <span className="hidden sm:inline">Pay with M-Pesa</span>
         </div>
       </div>
 
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
-          <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Samelis home">
-            <img src="/logo.png" alt="SAMELIS" onError={(e) => { e.currentTarget.style.display = 'none' }} className="h-9 w-9 rounded-md object-contain" />
-            <span className="text-xl font-extrabold tracking-tight text-slate-900">SAMELIS</span>
-          </Link>
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4">
+          <Link to="/" className="text-xl font-extrabold tracking-tight text-slate-900">Samelis</Link>
 
-          <nav className="ml-4 hidden gap-5 md:flex" aria-label="Main">
+          <nav className="ml-6 hidden gap-6 md:flex" aria-label="Main">
             <NavLink to="/" end className={navClass}>Home</NavLink>
             <NavLink to="/products" className={navClass}>Shop</NavLink>
             <NavLink to="/contact" className={navClass}>Contact</NavLink>
-            <NavLink to="/orders" className={navClass}>Track order</NavLink>
           </nav>
 
           <div className="ml-auto hidden max-w-md flex-1 md:block">{searchBox}</div>
@@ -91,7 +81,7 @@ export default function Header() {
             <Link to="/cart" aria-label={`Cart, ${cartCount} items`} className="relative rounded-full p-2 text-slate-700 hover:bg-slate-100">
               <Icon name="cart" />
               {cartCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-[20px] place-items-center rounded-full bg-blue-600 px-1 text-[11px] font-semibold text-white">{cartCount > 9 ? '9+' : cartCount}</span>
+                <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-blue-600 px-1 text-xs font-semibold text-white">{cartCount}</span>
               )}
             </Link>
 
@@ -132,8 +122,6 @@ export default function Header() {
             <Link to="/" onClick={() => setMenu(false)} className={item}>Home</Link>
             <Link to="/products" onClick={() => setMenu(false)} className={item}>Shop</Link>
             <Link to="/contact" onClick={() => setMenu(false)} className={item}>Contact</Link>
-            <Link to="/orders" onClick={() => setMenu(false)} className={item}>Track order</Link>
-            <a href="https://wa.me/254748440035" target="_blank" rel="noopener noreferrer" className={item}>WhatsApp us</a>
           </div>
         )}
       </header>
