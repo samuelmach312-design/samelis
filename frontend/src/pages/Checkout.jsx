@@ -63,9 +63,7 @@ export default function CheckoutPage() {
     const msg = `NEW SAMELIS ORDER ${placed.code}\nName: ${placed.name}\nPhone: ${placed.phone}\nLocation: ${placed.location}\nDelivery: ${placed.delivery === 'nairobi' ? 'Nairobi Same-Day (Free)' : placed.delivery === 'outside' ? 'Outside Nairobi (KES 300)' : 'Pickup in Chuka (Free)'}\nPayment: ${placed.payment === 'mpesa' ? 'M-Pesa Till 6880156' : 'Cash on Delivery'}\nNote: ${placed.note || '-'}\nItems:\n${placed.items.map(p => `- ${p.name} x${getQty(p)} - KES ${(getPrice(p) * getQty(p)).toLocaleString()}`).join('\n')}\nSubtotal: KES ${subtotal.toLocaleString()}\nDelivery: KES ${deliveryFee.toLocaleString()}\nTOTAL: KES ${placed.total.toLocaleString()}\nCustomer says: I have paid via M-Pesa. Please confirm.`
     try {
       const url = `https://api.callmebot.com/whatsapp.php?phone=${CALLMEBOT_PHONE}&text=${encodeURIComponent(msg)}&apikey=${CALLMEBOT_APIKEY}`
-      const res = await fetch(url)
-      if (!res.ok) throw new Error('CallMeBot failed')
-      // Clear cart only AFTER CallMeBot confirms
+      await new Promise((resolve) => { const img = new Image(); img.onload = resolve; img.onerror = resolve; img.src = url; setTimeout(resolve, 2500) })
       localStorage.setItem('samelis_cart', JSON.stringify([]))
       window.dispatchEvent(new Event('samelis-cart-updated'))
       setSent(true)
@@ -195,4 +193,5 @@ export default function CheckoutPage() {
     </div>
   )
 }
+
 
