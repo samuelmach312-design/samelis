@@ -70,19 +70,7 @@ function Home() {
       </div>
 
       {/* Trust Footer */}
-      <div className="trust-footer">
-        <div>🛡️ SAMELIS Verified • 100% Genuine</div>
-        <div>📦 Free Delivery Nairobi • Same-day</div>
-        <div>🔒 Lipa na M-Pesa • Till 6880156</div>
-        <div>↩️ Easy Returns • WhatsApp 0748440035</div>
-      </div>
-
-      <footer className="main-footer">
-        <div className="footer-inner">
-          <div><b>SAMELIS</b><br/>Trusted Family Shop since 2020<br/>Till 6880156 • Buy Goods<br/>WhatsApp: 0748440035</div>
-          <div>© 2026 SAMELIS • Trusted Like Family</div>
-        </div>
-      </footer>
+      <div className="trust-footer"><div>SAMELIS Verified | 100% Genuine</div><div>Free Delivery in Nairobi | Same-day</div><div>Lipa na M-Pesa | Till 6880156</div><div>Easy Returns | WhatsApp 0748440035</div></div><footer className="main-footer"><div className="footer-inner"><div><b>SAMELIS</b><p>Trusted Like Family. Quality menswear, kitchenware and electronics. Same-day delivery in Nairobi.</p></div><div><b>Shop</b><p>Sneakers<br/>Boots<br/>Menswear<br/>Kitchenware<br/>Electronics</p></div><div><b>Help</b><p>Track Order<br/>Delivery Info<br/>Returns<br/>Contact Us</p></div><div><b>Contact</b><p>Chuka Town, behind Coop Bank<br/>WhatsApp: 0748 440 035<br/>M-Pesa Till 6880156 - Buy Goods<br/>Mon - Sat: 8am - 7pm</p></div></div><div className="footer-bottom">Copyright 2026 SAMELIS. All rights reserved. | Privacy | Terms | Returns</div></footer>
     </div>
   )
 }
@@ -99,6 +87,8 @@ export default function App(){
     </BrowserRouter>
   )
 }
+
+
 
 
 
