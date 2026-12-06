@@ -43,7 +43,6 @@ function Home() {
       <div className="section">
         <div className="section-head"><h2>Shop by Category</h2><span>100% Genuine</span></div>
         <div className="cat-grid">
-          <div className="cat">👟 Sneakers</div><div className="cat">🥾 Boots</div><div className="cat">🩴 Slides</div><div className="cat">👔 Belts</div><div className="cat">Menswear</div><div className="cat">Kitchenware</div><div className="cat">Electronics</div>
         </div>
       </div>
 
@@ -87,6 +86,7 @@ export default function App(){
     </BrowserRouter>
   )
 }
+
 
 
 
