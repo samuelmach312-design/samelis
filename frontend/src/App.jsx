@@ -41,7 +41,7 @@ function Home() {
 
       {/* Categories */}
       <div className="section">
-        <div className="section-head"><h2>Shop by Category</h2><span>100% Genuine</span></div>
+        <div className="section-head"><h2>Shop by Category</h2><span>Tap a category to see sub-categories</span></div><div className="cat-grid"><details className="cat"><summary>Menswear</summary><p>Sneakers | Boots | Slides | Belts | Shirts | Jackets</p></details><details className="cat"><summary>Kitchenware</summary><p>Cookware | Utensils | Storage | Kettles | Plates</p></details><details className="cat"><summary>Electronics</summary><p>Phones | Audio | Earbuds | Chargers | TVs</p></details></div><div className="section-head"><h2 style="display:none">x</h2><span>100% Genuine</span></div>
         <div className="cat-grid">
         </div>
       </div>
@@ -86,6 +86,7 @@ export default function App(){
     </BrowserRouter>
   )
 }
+
 
 
 
