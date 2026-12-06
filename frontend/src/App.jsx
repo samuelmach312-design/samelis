@@ -25,7 +25,7 @@ function Home() {
         <div className="hero-inner">
           <div className="hero-left">
             <div className="hero-badge">🔥 NEW DROP • SAMELIS VERIFIED</div>
-            <h1 className="hero-title">SAMELIS<br/>COLLECTION</h1>
+            <h1 className="hero-title">SAMELIS<br/>COLLECTION TEST123</h1>
             <p className="hero-sub">Trusted Like Family - Till 6880156<br/>100% Genuine Shoes • Same-day Nairobi</p>
             <div className="hero-ctas">
               <Link to="/products" className="btn-black">Shop Now →</Link>
@@ -65,7 +65,7 @@ function Home() {
                 <div className="p-cat">{p.cat} • Genuine</div>
                 <div className="p-name">{p.name}</div>
                 <div className="p-prices"><span className="p-price">KES {p.price.toLocaleString()}</span><span className="p-old">KES {p.oldPrice.toLocaleString()}</span></div>
-                <button onClick={()=>addToCart(p)} className="p-btn">Add to Cart • Till 6880156</button>
+                <button onClick={()=>addToCart(p)} className="p-btn">Add to Cart </button>
               </div>
             </div>
           ))}

@@ -8,8 +8,8 @@ const ICON = {
   menu: 'M4 7h16M4 12h16M4 17h16',
   close: 'M6 6l12 12M18 6L6 18',
 }
-const Icon = ({ name, size = 18 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+
+const Icon = ({ name, size = 18[STRIPPED 51 bytes]"0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={ICON[name]} />
   </svg>
 )
@@ -20,6 +20,7 @@ const read = (key, fallback) => {
 
 const navClass = ({ isActive }) =>
   `border-b-2 py-1 text-sm font-medium ${isActive ? 'border-blue-600 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-900'}`
+
 const item = 'block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100'
 
 export default function Header() {
@@ -35,6 +36,7 @@ export default function Header() {
     navigate(`/products?q=${encodeURIComponent(q.trim())}`)
     setMenu(false)
   }
+
   const logout = () => {
     localStorage.removeItem('samelis_user')
     localStorage.removeItem('token')
@@ -50,8 +52,8 @@ export default function Header() {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         aria-label="Search products"
-        placeholder="Search shoes, boots, hoods"
-        className="h-9 w-full rounded-full border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm outline-none focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-100"
+        placeholder="Search shoes, boots, belts"
+        className="h-10 w-full rounded-full border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm outline-none focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-100"
       />
     </form>
   )
@@ -69,10 +71,10 @@ export default function Header() {
       </div>
 
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4">
-          <Link to="/" className="flex items-center gap-2.5" aria-label="Samelis home">
-            <img src="/logo.png" alt="" onError={(e) => { e.currentTarget.style.display = 'none' }} className="h-7 w-7 rounded-md object-contain" />
-            <span className="text-lg font-extrabold tracking-tight text-slate-900">Samelis</span>
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Samelis home">
+            <img src="/logo.png" alt="SAMELIS" onError={(e) => { e.currentTarget.style.display = 'none' }} className="h-9 w-9 rounded-md object-contain" />
+            <span className="text-xl font-extrabold tracking-tight text-slate-900">SAMELIS</span>
           </Link>
 
           <nav className="ml-4 hidden gap-5 md:flex" aria-label="Main">
@@ -88,7 +90,7 @@ export default function Header() {
             <Link to="/cart" aria-label={`Cart, ${cartCount} items`} className="relative rounded-full p-2 text-slate-700 hover:bg-slate-100">
               <Icon name="cart" />
               {cartCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-blue-600 px-1 text-xs font-semibold text-white">{cartCount > 9 ? '9+' : cartCount}</span>
+                <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w- place-items-center rounded-full bg-blue-600 px-1 text- font-semibold text-white">{cartCount > 9 ? '9+' : cartCount}</span>
               )}
             </Link>
 
@@ -136,4 +138,4 @@ export default function Header() {
       </header>
     </>
   )
-}
+}                     
