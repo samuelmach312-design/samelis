@@ -1,5 +1,5 @@
 ﻿import { BrowserRouter, Routes, Route, Link } from "react-router-dom"
-import CheckoutPage from "./components/Checkout"; import Header from "./components/Header"
+import CheckoutPage from "./pages/Checkout"; import Header from "./components/Header"
 import "./App.css"
 
 const PRODUCTS = [
@@ -86,6 +86,8 @@ export default function App(){
     </BrowserRouter>
   )
 }
+
+
 
 
 
