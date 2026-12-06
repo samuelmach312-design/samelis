@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react"
+﻿import { useState, useMemo } from "react"
 import { Link, useNavigate } from "react-router-dom"
 
 // === CALLMEBOT SETUP ===
@@ -54,7 +54,7 @@ export default function CheckoutPage() {
   // NEW: Send order to YOUR WhatsApp via CallMeBot - does NOT open WhatsApp chat
   const sendViaCallMeBot = async () => {
     if (!placed) return
-    if (CALLMEBOT_APIKEY === "2032902") {
+    if (!CALLMEBOT_APIKEY || CALLMEBOT_APIKEY === "PASTE_YOUR_APIKEY_HERE") {
       setError('CallMeBot apikey not set yet. Send "I allow callmebot to send me messages" to +34 644 10 55 84 on WhatsApp, copy the apikey, and paste it in Checkout.jsx.')
       return
     }
@@ -92,7 +92,7 @@ export default function CheckoutPage() {
     return (
       <div className="legit-page">
         <div className="section" style={{ maxWidth: 640, margin: '0 auto', textAlign: 'center' }}>
-          <div style={{ fontSize: 48 }}>✓</div>
+          <div style={{ fontSize: 48 }}>âœ“</div>
           <h2>Order Placed - {placed.code}</h2>
           {!sent ? (
             <>
@@ -195,3 +195,4 @@ export default function CheckoutPage() {
     </div>
   )
 }
+
