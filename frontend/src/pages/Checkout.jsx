@@ -1,102 +1,196 @@
-﻿import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useCart } from "../context/CartContext";
+import { useState, useMemo } from "react"
+import { Link, useNavigate } from "react-router-dom"
 
-export default function Checkout(){
-  const {cart,cartTotal,clearCart}=useCart();
-  const navigate=useNavigate();
-  const [form,setForm]=useState({name:"",phone:"",email:"",address:"",city:"Kangema",notes:""});
-  const [done,setDone]=useState(false);
-  const [copied,setCopied]=useState(false);
-  const [orderNo,setOrderNo]=useState("");
-  const total=cartTotal||cart.reduce((s,i)=>s+i.price*(i.qty||1),0);
-  const TILL="6880156";
-  const AMOUNT=total;
+// === CALLMEBOT SETUP ===
+// 1. On YOUR phone (0748 440 035), send this WhatsApp message to +34 644 10 55 84:
+//    "I allow callmebot to send me messages"
+// 2. CallMeBot will reply with your apikey, e.g. 1234567
+// 3. Paste that apikey below, replacing 2032902
+// 4. Keep the phone as 254748440035 (no + , no 0 at start)
+const CALLMEBOT_PHONE = "254748440035"
+const CALLMEBOT_APIKEY = "2032902"
 
-  const sendToCallMeBot = async (msg)=>{
-    try{
-      await fetch("/api/callmebot",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({message:msg})
-      });
-    }catch{}
-  };
+function getCart() {
+  try { return JSON.parse(localStorage.getItem('samelis_cart') || '[]') } catch { return [] }
+}
+function getPrice(p) {
+  return Number(p.price ?? p.amount ?? 0) || 0
+}
+function getQty(p) {
+  return Number(p.qty ?? p.quantity ?? 1) || 1
+}
 
-  const handlePlace=async(e)=>{
-    e.preventDefault();
-    const oid="ORD-"+Date.now();
-    setOrderNo(oid);
-    setDone(true);
+export default function CheckoutPage() {
+  const navigate = useNavigate()
+  const [cart] = useState(getCart())
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [location, setLocation] = useState('')
+  const [delivery, setDelivery] = useState('nairobi')
+  const [payment, setPayment] = useState('mpesa')
+  const [note, setNote] = useState('')
+  const [placed, setPlaced] = useState(null)
+  const [error, setError] = useState('')
+  const [sending, setSending] = useState(false)
+  const [sent, setSent] = useState(false)
 
-    // 1. WhatsApp YOU new order
-    const items = cart.map(c=>`${c.name} x${c.qty||1} = KSh ${c.price*(c.qty||1)}`).join(", ");
-    const orderMsg = `🛒 NEW ORDER SAMELIS Till ${TILL}\nOrder: ${oid}\nName: ${form.name}\nPhone: ${form.phone}\nCity: ${form.city}\nAddress: ${form.address}\nTotal: KSh ${total}\nItems: ${items}\nCustomer will pay Till ${TILL} - Call ${form.phone} ASAP`;
-    sendToCallMeBot(orderMsg);
+  const subtotal = useMemo(() => cart.reduce((s, p) => s + getPrice(p) * getQty(p), 0), [cart])
+  const deliveryFee = delivery === 'nairobi' ? 0 : delivery === 'outside' ? 300 : 0
+  const total = subtotal + deliveryFee
+  const orderCode = useMemo(() => 'ORD-' + Date.now(), [])
 
-    clearCart();
-  };
+  const placeOrder = (e) => {
+    e.preventDefault()
+    if (!name.trim()) return setError('Please enter your full name.')
+    if (!phone.trim() || phone.replace(/\D/g, '').length < 10) return setError('Please enter a valid phone number, e.g. 0748 440 035.')
+    if (!location.trim()) return setError('Please enter your delivery location / estate.')
+    setError('')
+    const order = { code: orderCode, name: name.trim(), phone: phone.trim(), location: location.trim(), delivery, payment, note, items: cart, total, date: new Date().toISOString() }
+    const orders = JSON.parse(localStorage.getItem('samelis_orders') || '[]')
+    localStorage.setItem('samelis_orders', JSON.stringify([...orders, order]))
+    setPlaced(order)
+  }
 
-  const handlePaid=()=>{
-    const paidMsg = `✅ PAID CLAIM SAMELIS\nOrder ${orderNo} clicked I've Paid\nAmount KSh ${AMOUNT}\nTill ${TILL}\nCustomer: ${form.name} ${form.phone}\nCheck M-Pesa Till ${TILL} and confirm delivery`;
-    sendToCallMeBot(paidMsg);
-    window.open(`https://wa.me/254748440035?text=Hi%20SAMELIS%20Order%20${orderNo}%20Paid%20Till%20${TILL}%20KSh%20${AMOUNT}%20-%20${form.name}`);
-  };
+  // NEW: Send order to YOUR WhatsApp via CallMeBot - does NOT open WhatsApp chat
+  const sendViaCallMeBot = async () => {
+    if (!placed) return
+    if (CALLMEBOT_APIKEY === "2032902") {
+      setError('CallMeBot apikey not set yet. Send "I allow callmebot to send me messages" to +34 644 10 55 84 on WhatsApp, copy the apikey, and paste it in Checkout.jsx.')
+      return
+    }
+    setSending(true)
+    setError('')
+    const msg = `NEW SAMELIS ORDER ${placed.code}\nName: ${placed.name}\nPhone: ${placed.phone}\nLocation: ${placed.location}\nDelivery: ${placed.delivery === 'nairobi' ? 'Nairobi Same-Day (Free)' : placed.delivery === 'outside' ? 'Outside Nairobi (KES 300)' : 'Pickup in Chuka (Free)'}\nPayment: ${placed.payment === 'mpesa' ? 'M-Pesa Till 6880156' : 'Cash on Delivery'}\nNote: ${placed.note || '-'}\nItems:\n${placed.items.map(p => `- ${p.name} x${getQty(p)} - KES ${(getPrice(p) * getQty(p)).toLocaleString()}`).join('\n')}\nSubtotal: KES ${subtotal.toLocaleString()}\nDelivery: KES ${deliveryFee.toLocaleString()}\nTOTAL: KES ${placed.total.toLocaleString()}\nCustomer says: I have paid via M-Pesa. Please confirm.`
+    try {
+      const url = `https://api.callmebot.com/whatsapp.php?phone=${CALLMEBOT_PHONE}&text=${encodeURIComponent(msg)}&apikey=${CALLMEBOT_APIKEY}`
+      const res = await fetch(url)
+      if (!res.ok) throw new Error('CallMeBot failed')
+      // Clear cart only AFTER CallMeBot confirms
+      localStorage.setItem('samelis_cart', JSON.stringify([]))
+      window.dispatchEvent(new Event('samelis-cart-updated'))
+      setSent(true)
+    } catch (err) {
+      setError('Could not send via CallMeBot. Check your apikey and that you activated CallMeBot. Your order is still saved - try again.')
+    } finally {
+      setSending(false)
+    }
+  }
 
-  const copyTill=()=>{ navigator.clipboard.writeText(TILL); setCopied(true); setTimeout(()=>setCopied(false),1500); };
-
-  if(done){
+  if (cart.length === 0 && !placed) {
     return (
-      <div className="min-h- bg-[#121212] text-white flex flex-col items-center pt-10 p-4">
-        <div className="w-12 h-12 rounded-full border-4 border-[#22c55e] flex items-center justify-center mb-3 text-xl">✓</div>
-        <h1 className="text- font-black">Order Placed!</h1>
-        <p className="text- text-white/60 mt-1">Order #{orderNo} confirmed</p>
-        <div className="w-full max-w- bg-[#1e1e1e] rounded-2xl mt-6 p-5 border border-white/10">
-          <p className="text-center text- text-white/60">Pay via M-Pesa Buy Goods</p>
-          <div className="flex items-center justify-center gap-3 mt-2">
-            <span className="text- font-black tracking-tight">{TILL}</span>
-            <button onClick={copyTill} className="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center">⎙</button>
-          </div>
-          {copied && <p className="text-center text- text-green-400 mt-1">Copied!</p>}
-          <div className="mt-5 space-y-2 text-">
-            <div className="flex justify-between"><span className="text-white/60">Till No:</span><span className="font-bold">{TILL}</span></div>
-            <div className="flex justify-between"><span className="text-white/60">Business:</span><span className="font-bold">SAMELIS</span></div>
-            <div className="flex justify-between"><span className="text-white/60">Amount:</span><span className="font-bold">KSh {AMOUNT.toLocaleString()}</span></div>
-          </div>
-          <p className="text- text-white/50 text-center mt-5">Go to M-Pesa &gt; Lipa Na M-Pesa &gt; Buy Goods &gt; Till {TILL} &gt; Amount {AMOUNT.toLocaleString()} &gt; PIN</p>
+      <div className="legit-page">
+        <div className="section" style={{ textAlign: 'center', padding: '48px 0' }}>
+          <h2>Checkout</h2>
+          <p>Your cart is empty.</p>
+          <Link to="/products" className="btn-black" style={{ display: 'inline-block', marginTop: 12 }}>Continue Shopping</Link>
         </div>
-        <button onClick={handlePaid} className="w-full max-w- bg-[#22c55e] hover:bg-[#16a34a] text-white py-3.5 rounded-xl font-bold mt-4">I've Paid</button>
-        <p className="text- text-[#facc15] mt-3 text-center max-w-">We'll confirm your payment and ship your order. Delivery in 1-3 days.</p>
-        <button onClick={()=>navigate("/")} className="w-full max-w- bg-black border border-white/10 text-white py-3.5 rounded-xl font-bold mt-4">Continue Shopping</button>
+      </div>
+    )
+  }
+
+  if (placed) {
+    return (
+      <div className="legit-page">
+        <div className="section" style={{ maxWidth: 640, margin: '0 auto', textAlign: 'center' }}>
+          <div style={{ fontSize: 48 }}>✓</div>
+          <h2>Order Placed - {placed.code}</h2>
+          {!sent ? (
+            <>
+              <p>Thank you, {placed.name}. We received your order.</p>
+              <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 12, padding: 16, textAlign: 'left', marginTop: 16 }}>
+                <p><b>Total to pay: KES {placed.total.toLocaleString()}</b></p>
+                <p>{placed.payment === 'mpesa' ? 'Pay via M-Pesa Buy Goods - Till 6880156, then tap I Have Paid below.' : 'Pay cash on delivery. Please have KES ' + placed.total.toLocaleString() + ' ready.'}</p>
+                <p>Delivery: {placed.location} - {placed.delivery === 'nairobi' ? 'Same-day, Free' : placed.delivery === 'outside' ? 'KES 300' : 'Pickup in Chuka, Free'}</p>
+                <p>We will call / WhatsApp you on {placed.phone} to confirm.</p>
+                <p style={{ fontSize: 12, color: '#64748b' }}>Go to M-Pesa &gt; Lipa Na M-Pesa &gt; Buy Goods &gt; Till 6880156 &gt; Amount {placed.total.toLocaleString()} &gt; PIN</p>
+              </div>
+              {error && <p style={{ color: '#dc2626', background: '#fef2f2', border: '1px solid #fecaca', padding: 10, borderRadius: 8, marginTop: 12 }}>{error}</p>}
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 16, flexWrap: 'wrap' }}>
+                <button onClick={sendViaCallMeBot} disabled={sending} className="btn-black">{sending ? 'Sending...' : "I've Paid - Notify SAMELIS"}</button>
+                <Link to="/" className="btn-white">Back to Home</Link>
+              </div>
+              <p style={{ fontSize: 12, color: '#64748b', marginTop: 8 }}>Tapping I Have Paid sends the order straight to SAMELIS on WhatsApp. It does NOT open a chat.</p>
+            </>
+          ) : (
+            <>
+              <p>Thank you, {placed.name}. Your payment notification was sent to SAMELIS on WhatsApp.</p>
+              <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 12, padding: 16, marginTop: 16 }}>
+                <p><b>Order {placed.code} - KES {placed.total.toLocaleString()}</b></p>
+                <p>SAMELIS will confirm your M-Pesa payment and arrange delivery to {placed.location}.</p>
+              </div>
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 16 }}>
+                <button onClick={() => navigate('/')} className="btn-black">Back to Home</button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="max-w- mx-auto p-4 grid md:grid-cols-[1fr_360px] gap-4">
-      <div className="bg-white p-5 rounded-xl">
-        <h2 className="font-bold">Checkout</h2>
-        <p className="text- opacity-60">{cart.length} Items • KSh {total.toLocaleString()}</p>
-        <form onSubmit={handlePlace} className="mt-4 grid gap-3">
-          <input required placeholder="Full Name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} className="border p-2.5 rounded-lg"/>
-          <div className="grid grid-cols-2 gap-3">
-            <input required placeholder="Phone 07..." value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} className="border p-2.5 rounded-lg"/>
-            <input placeholder="Email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} className="border p-2.5 rounded-lg"/>
+    <div className="legit-page">
+      <div className="section">
+        <div className="section-head"><h2>Checkout</h2><span>Step 1 of 1 - Delivery &amp; Payment</span></div>
+        <form onSubmit={placeOrder} style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 20, alignItems: 'start' }} className="checkout-grid">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 16 }}>
+              <h3 style={{ margin: '0 0 12px' }}>1. Your Details</h3>
+              <label style={{ display: 'block', fontSize: 13, marginBottom: 4 }}>Full Name *</label>
+              <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Samuel Macharia" style={{ width: '100%', padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: 8, marginBottom: 12 }} />
+              <label style={{ display: 'block', fontSize: 13, marginBottom: 4 }}>Phone Number *</label>
+              <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="e.g. 0748 440 035" inputMode="tel" style={{ width: '100%', padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: 8, marginBottom: 12 }} />
+              <label style={{ display: 'block', fontSize: 13, marginBottom: 4 }}>Delivery Location / Estate *</label>
+              <input value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g. Roysambu, Nairobi / Chuka Town" style={{ width: '100%', padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: 8 }} />
+            </div>
+
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 16 }}>
+              <h3 style={{ margin: '0 0 12px' }}>2. Delivery Method</h3>
+              {[
+                ['nairobi', 'Nairobi Same-Day', 'Free - Delivered today'],
+                ['outside', 'Outside Nairobi', 'KES 300 - 1-2 days'],
+                ['pickup', 'Pickup in Chuka', 'Free - Chuka Town, behind Coop Bank'],
+              ].map(([val, title, sub]) => (
+                <label key={val} style={{ display: 'flex', gap: 10, padding: '10px 0', borderBottom: '1px solid #f1f5f9', cursor: 'pointer' }}>
+                  <input type="radio" name="delivery" checked={delivery === val} onChange={() => setDelivery(val)} />
+                  <span><b>{title}</b><br /><span style={{ color: '#64748b', fontSize: 13 }}>{sub}</span></span>
+                </label>
+              ))}
+            </div>
+
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 16 }}>
+              <h3 style={{ margin: '0 0 12px' }}>3. Payment Method</h3>
+              <label style={{ display: 'flex', gap: 10, padding: '10px 0', borderBottom: '1px solid #f1f5f9', cursor: 'pointer' }}>
+                <input type="radio" name="payment" checked={payment === 'mpesa'} onChange={() => setPayment('mpesa')} />
+                <span><b>M-Pesa - Till 6880156 (Buy Goods)</b><br /><span style={{ color: '#64748b', fontSize: 13 }}>Pay after placing order. We confirm on WhatsApp.</span></span>
+              </label>
+              <label style={{ display: 'flex', gap: 10, padding: '10px 0', cursor: 'pointer' }}>
+                <input type="radio" name="payment" checked={payment === 'cod'} onChange={() => setPayment('cod')} />
+                <span><b>Cash on Delivery</b><br /><span style={{ color: '#64748b', fontSize: 13 }}>Pay when your order arrives. Nairobi only.</span></span>
+              </label>
+              <label style={{ display: 'block', fontSize: 13, marginTop: 12, marginBottom: 4 }}>Order Note (optional)</label>
+              <textarea value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. Call on arrival, size 42, etc." rows={2} style={{ width: '100%', padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: 8 }} />
+            </div>
+            {error && <p style={{ color: '#dc2626', background: '#fef2f2', border: '1px solid #fecaca', padding: 10, borderRadius: 8 }}>{error}</p>}
           </div>
-          <input required placeholder="Address" value={form.address} onChange={e=>setForm({...form,address:e.target.value})} className="border p-2.5 rounded-lg"/>
-          <div className="grid grid-cols-2 gap-3">
-            <input placeholder="City" value={form.city} onChange={e=>setForm({...form,city:e.target.value})} className="border p-2.5 rounded-lg"/>
-            <input placeholder="Notes" value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} className="border p-2.5 rounded-lg"/>
+
+          <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 16, position: 'sticky', top: 90 }}>
+            <h3 style={{ margin: '0 0 12px' }}>Order Summary ({cart.length} items)</h3>
+            {cart.map((p, i) => (
+              <div key={`${p.id}-${i}`} style={{ display: 'flex', gap: 10, padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
+                <img src={p.img || p.image || p.image_url} alt={p.name} style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 8 }} />
+                <div style={{ flex: 1 }}><div style={{ fontSize: 13, fontWeight: 600 }}>{p.name} x {getQty(p)}</div><div style={{ color: '#64748b', fontSize: 12 }}>{p.cat}</div></div>
+                <div style={{ fontWeight: 700 }}>KES {(getPrice(p) * getQty(p)).toLocaleString()}</div>
+              </div>
+            ))}
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', fontSize: 14 }}><span>Subtotal</span><span>KES {subtotal.toLocaleString()}</span></div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', fontSize: 14, borderTop: '1px solid #f1f5f9' }}><span>Delivery</span><span>{deliveryFee === 0 ? 'FREE' : `KES ${deliveryFee.toLocaleString()}`}</span></div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0', fontSize: 16, fontWeight: 800, borderTop: '1px solid #e2e8f0' }}><span>Total</span><span>KES {total.toLocaleString()}</span></div>
+            <button type="submit" className="btn-black" style={{ width: '100%', marginTop: 8 }}>Place Order - KES {total.toLocaleString()}</button>
+            <Link to="/cart" className="btn-white" style={{ display: 'block', textAlign: 'center', marginTop: 8 }}>Back to Cart</Link>
+            <p style={{ fontSize: 12, color: '#64748b', textAlign: 'center', marginTop: 10 }}>Secure checkout | Trusted Like Family | WhatsApp 0748 440 035</p>
           </div>
-          <button type="submit" className="bg-black text-white py-3 rounded-xl font-bold">Place Order - KSh {total.toLocaleString()}</button>
-          <div className="bg-[#fff7ed] text-center py-2 rounded-lg text-">💳 Buy Goods Till <b className="text-[#f68b1e]">{TILL}</b> SAMELIS</div>
         </form>
-      </div>
-      <div className="bg-white p-4 rounded-xl h-fit">
-        <b>Order Summary</b>
-        {cart.map((c,i)=><div key={i} className="flex justify-between text- mt-2"><span>{c.name} x{c.qty||1}</span><span>KSh {Number(c.price).toLocaleString()}</span></div>)}
-        <div className="border-t my-3"></div>
-        <div className="flex justify-between font-black"><span>Total</span><span>KSh {total.toLocaleString()}</span></div>
       </div>
     </div>
   )
