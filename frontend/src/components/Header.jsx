@@ -9,7 +9,8 @@ const ICON = {
   close: 'M6 6l12 12M18 6L6 18',
 }
 
-const Icon = ({ name, size = 18[STRIPPED 51 bytes]"0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+const Icon = ({ name, size = 18 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={ICON[name]} />
   </svg>
 )
@@ -90,7 +91,7 @@ export default function Header() {
             <Link to="/cart" aria-label={`Cart, ${cartCount} items`} className="relative rounded-full p-2 text-slate-700 hover:bg-slate-100">
               <Icon name="cart" />
               {cartCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w- place-items-center rounded-full bg-blue-600 px-1 text- font-semibold text-white">{cartCount > 9 ? '9+' : cartCount}</span>
+                <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-[20px] place-items-center rounded-full bg-blue-600 px-1 text-[11px] font-semibold text-white">{cartCount > 9 ? '9+' : cartCount}</span>
               )}
             </Link>
 
@@ -138,4 +139,4 @@ export default function Header() {
       </header>
     </>
   )
-}                     
+}
