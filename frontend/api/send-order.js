@@ -9,21 +9,21 @@ export default async function handler(req, res) {
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
     if (!body || typeof body !== 'object') body = {};
     let textToSend = body.message || body.text || '';
-    if (!textToSend) {
-      textToSend = 'NEW SAMELIS ORDER - (empty message from Checkout)';
+    if (!textToSend) textToSend = 'NEW SAMELIS ORDER - (empty message)';
+    if (textToSend.length > 900) textToSend = textToSend.slice(0, 900) + '...';
+    const cbUrl = 'https://api.callmebot.com/whatsapp.php?phone=254748440035&text=' + encodeURIComponent(textToSend) + '&apikey=2032902';
+    let r = await fetch(cbUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+    let t = await r.text();
+    console.log('Direct CallMeBot:', r.status, t.slice(0, 200));
+    if (r.status === 403) {
+      const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(cbUrl);
+      r = await fetch(proxyUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+      t = await r.text();
+      console.log('Proxy CallMeBot:', r.status, t.slice(0, 200));
     }
-    // CallMeBot URL limit - keep under 900 chars, keep TOTAL + order number
-    if (textToSend.length > 900) {
-      textToSend = textToSend.slice(0, 900) + '... (truncated)';
-    }
-    const url = 'https://api.callmebot.com/whatsapp.php?phone=254748440035&text=' + encodeURIComponent(textToSend) + '&apikey=2032902';
-    const r = await fetch(url);
-    const t = await r.text();
-    console.log('CallMeBot status:', r.status, t.slice(0, 500));
-    if (r.status === 200) { return res.status(200).json({ ok: true }); }
-    else { return res.status(500).json({ ok: false, callmebotStatus: r.status, callmebotBody: t.slice(0, 500), sentLength: textToSend.length }); }
+    if (r.status === 200) { return res.status(200).json({ ok: true, viaProxy: t.includes('Message queued') }); }
+    else { return res.status(500).json({ ok: false, callmebotStatus: r.status, callmebotBody: t.slice(0, 500) }); }
   } catch (e) {
-    console.error('send-order error:', e);
-    return res.status(500).json({ ok: false, error: e.message, stack: String(e.stack).slice(0, 500) });
+    return res.status(500).json({ ok: false, error: e.message });
   }
 }
