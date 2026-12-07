@@ -9,20 +9,30 @@ export default async function handler(req, res) {
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
     if (!body || typeof body !== 'object') body = {};
     let textToSend = body.message || body.text || '';
-    if (!textToSend) textToSend = 'NEW SAMELIS ORDER - (empty message)';
+    if (!textToSend) textToSend = 'NEW SAMELIS ORDER - (empty)';
     if (textToSend.length > 900) textToSend = textToSend.slice(0, 900) + '...';
     const cbUrl = 'https://api.callmebot.com/whatsapp.php?phone=254748440035&text=' + encodeURIComponent(textToSend) + '&apikey=2032902';
-    let r = await fetch(cbUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-    let t = await r.text();
-    console.log('Direct CallMeBot:', r.status, t.slice(0, 200));
-    if (r.status === 403) {
-      const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(cbUrl);
-      r = await fetch(proxyUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      t = await r.text();
-      console.log('Proxy CallMeBot:', r.status, t.slice(0, 200));
+    const attempts = [
+      cbUrl,
+      'https://corsproxy.io/?url=' + encodeURIComponent(cbUrl),
+      'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(cbUrl)
+    ];
+    let lastStatus = 0; let lastBody = '';
+    for (let i = 0; i < attempts.length; i++) {
+      try {
+        const r = await fetch(attempts[i], { headers: { 'User-Agent': 'Mozilla/5.0' } });
+        const t = await r.text();
+        console.log('Attempt ' + i + ':', r.status, t.slice(0, 200));
+        lastStatus = r.status; lastBody = t;
+        if (r.status === 200 && (t.includes('Message queued') || t.includes('queued') || t.includes('Message to'))) {
+          return res.status(200).json({ ok: true, attempt: i });
+        }
+        if (r.status === 200) {
+          return res.status(200).json({ ok: true, attempt: i, note: t.slice(0, 200) });
+        }
+      } catch (e) { console.log('Attempt ' + i + ' error:', e.message); lastBody = e.message; }
     }
-    if (r.status === 200) { return res.status(200).json({ ok: true, viaProxy: t.includes('Message queued') }); }
-    else { return res.status(500).json({ ok: false, callmebotStatus: r.status, callmebotBody: t.slice(0, 500) }); }
+    return res.status(500).json({ ok: false, callmebotStatus: lastStatus, callmebotBody: lastBody.slice(0, 500) });
   } catch (e) {
     return res.status(500).json({ ok: false, error: e.message });
   }
