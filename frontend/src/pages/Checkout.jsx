@@ -68,7 +68,7 @@ export default function CheckoutPage() {
       window.dispatchEvent(new Event('samelis-cart-updated'))
       setSent(true)
     } catch (err) {
-      setError('Could not send via CallMeBot. Check your apikey and that you activated CallMeBot. Your order is still saved - try again.')
+      window.open("https://wa.me/" + CALLMEBOT_PHONE + "?text=" + encodeURIComponent(msg), "_blank"); localStorage.setItem("samelis_cart", JSON.stringify([])); window.dispatchEvent(new Event("samelis-cart-updated")); setSent(true); setError("");
     } finally {
       setSending(false)
     }
@@ -193,6 +193,7 @@ export default function CheckoutPage() {
     </div>
   )
 }
+
 
 
 

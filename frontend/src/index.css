@@ -2,3 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 body { font-family: Inter, system-ui, sans-serif; }
+/* FORCE header logo small - inline + index.css wins over any cached App.css */
+.header-logo-img { height: 36px !important; width: 36px !important; max-width: 36px !important; max-height: 36px !important; }
+img[src="/logo.png"]:not(.header-logo-img) { display: none !important; }
