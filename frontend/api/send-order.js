@@ -8,34 +8,41 @@ export default async function handler(req, res) {
     let body = req.body;
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
     if (!body || typeof body !== 'object') body = {};
-    const order = body.order || body || {};
-    const customer = body.customer || order.customer || {};
-    const items = body.items || order.items || [];
-    const total = body.total || order.total || '';
-    const lines = [];
-    lines.push('NEW SAMELIS ORDER');
-    lines.push('');
-    if (order.orderNumber) lines.push('Order: ' + order.orderNumber);
-    if (total) lines.push('Total: KES ' + total);
-    lines.push('');
-    if (customer.name) lines.push('Name: ' + customer.name);
-    if (customer.phone) lines.push('Phone: ' + customer.phone);
-    if (customer.location) lines.push('Location: ' + customer.location);
-    if (customer.address) lines.push('Address: ' + customer.address);
-    lines.push('');
-    lines.push('Items:');
-    if (Array.isArray(items)) {
-      items.forEach((it) => {
-        const name = it.name || it.title || 'Item';
-        const qty = it.qty || it.quantity || 1;
-        const price = it.price || '';
-        lines.push('- ' + name + ' x' + qty + (price ? ' - KES ' + price : ''));
-      });
+    let textToSend = '';
+    if (body.message && typeof body.message === 'string' && body.message.trim() !== '') {
+      textToSend = body.message;
+    } else if (body.text && typeof body.text === 'string') {
+      textToSend = body.text;
+    } else {
+      const o = body.order || {};
+      const c = body.customer || {};
+      const pick = (...keys) => {
+        for (const k of keys) {
+          if (body[k] !== undefined && body[k] !== '') return body[k];
+          if (o[k] !== undefined && o[k] !== '') return o[k];
+          if (c[k] !== undefined && c[k] !== '') return c[k];
+        }
+        return '';
+      };
+      const orderNumber = pick('orderNumber', 'orderId', 'id');
+      const total = pick('total', 'amount');
+      const name = pick('name', 'customerName');
+      const phone = pick('phone', 'customerPhone');
+      const location = pick('location', 'deliveryLocation');
+      const items = body.items || o.items || [];
+      const lines = ['NEW SAMELIS ORDER', ''];
+      if (orderNumber) lines.push('Order: ' + orderNumber);
+      if (total) lines.push('Total: KES ' + total);
+      lines.push('');
+      if (name) lines.push('Name: ' + name);
+      if (phone) lines.push('Phone: ' + phone);
+      if (location) lines.push('Location: ' + location);
+      lines.push('', 'Items:');
+      if (Array.isArray(items)) items.forEach((it) => { lines.push('- ' + (it.name || it.title || 'Item') + ' x' + (it.qty || it.quantity || 1)); });
+      lines.push('', 'Payment: M-Pesa Till 6880156 - Customer tapped I Have Paid');
+      textToSend = lines.join('\n');
     }
-    lines.push('');
-    lines.push('Payment: M-Pesa Till 6880156 - Customer tapped I Have Paid');
-    const text = encodeURIComponent(lines.join('\n'));
-    const url = 'https://api.callmebot.com/whatsapp.php?phone=254748440035&text=' + text + '&apikey=2032902';
+    const url = 'https://api.callmebot.com/whatsapp.php?phone=254748440035&text=' + encodeURIComponent(textToSend) + '&apikey=2032902';
     const r = await fetch(url);
     const t = await r.text();
     if (r.status === 200) { return res.status(200).json({ ok: true }); }
