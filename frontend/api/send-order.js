@@ -8,46 +8,22 @@ export default async function handler(req, res) {
     let body = req.body;
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
     if (!body || typeof body !== 'object') body = {};
-    let textToSend = '';
-    if (body.message && typeof body.message === 'string' && body.message.trim() !== '') {
-      textToSend = body.message;
-    } else if (body.text && typeof body.text === 'string') {
-      textToSend = body.text;
-    } else {
-      const o = body.order || {};
-      const c = body.customer || {};
-      const pick = (...keys) => {
-        for (const k of keys) {
-          if (body[k] !== undefined && body[k] !== '') return body[k];
-          if (o[k] !== undefined && o[k] !== '') return o[k];
-          if (c[k] !== undefined && c[k] !== '') return c[k];
-        }
-        return '';
-      };
-      const orderNumber = pick('orderNumber', 'orderId', 'id');
-      const total = pick('total', 'amount');
-      const name = pick('name', 'customerName');
-      const phone = pick('phone', 'customerPhone');
-      const location = pick('location', 'deliveryLocation');
-      const items = body.items || o.items || [];
-      const lines = ['NEW SAMELIS ORDER', ''];
-      if (orderNumber) lines.push('Order: ' + orderNumber);
-      if (total) lines.push('Total: KES ' + total);
-      lines.push('');
-      if (name) lines.push('Name: ' + name);
-      if (phone) lines.push('Phone: ' + phone);
-      if (location) lines.push('Location: ' + location);
-      lines.push('', 'Items:');
-      if (Array.isArray(items)) items.forEach((it) => { lines.push('- ' + (it.name || it.title || 'Item') + ' x' + (it.qty || it.quantity || 1)); });
-      lines.push('', 'Payment: M-Pesa Till 6880156 - Customer tapped I Have Paid');
-      textToSend = lines.join('\n');
+    let textToSend = body.message || body.text || '';
+    if (!textToSend) {
+      textToSend = 'NEW SAMELIS ORDER - (empty message from Checkout)';
+    }
+    // CallMeBot URL limit - keep under 900 chars, keep TOTAL + order number
+    if (textToSend.length > 900) {
+      textToSend = textToSend.slice(0, 900) + '... (truncated)';
     }
     const url = 'https://api.callmebot.com/whatsapp.php?phone=254748440035&text=' + encodeURIComponent(textToSend) + '&apikey=2032902';
     const r = await fetch(url);
     const t = await r.text();
+    console.log('CallMeBot status:', r.status, t.slice(0, 500));
     if (r.status === 200) { return res.status(200).json({ ok: true }); }
-    else { return res.status(500).json({ ok: false, error: 'CallMeBot returned ' + r.status }); }
+    else { return res.status(500).json({ ok: false, callmebotStatus: r.status, callmebotBody: t.slice(0, 500), sentLength: textToSend.length }); }
   } catch (e) {
-    return res.status(500).json({ ok: false, error: e.message });
+    console.error('send-order error:', e);
+    return res.status(500).json({ ok: false, error: e.message, stack: String(e.stack).slice(0, 500) });
   }
 }
