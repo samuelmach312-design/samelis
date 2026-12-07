@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState, useEffect } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 
 const ICON = {
@@ -28,7 +28,9 @@ export default function Header() {
   const [q, setQ] = useState('')
   const navigate = useNavigate()
   const user = read('samelis_user', null)
-  const cartCount = read('samelis_cart', []).length
+  const [cartCount, setCartCount] = useState(() => read('samelis_cart', []).reduce((s, x) => s + (x.qty || 1), 0))
+  const [bump, setBump] = useState(false)
+  useEffect(() => { const sync = () => { setCartCount(read('samelis_cart', []).reduce((s, x) => s + (x.qty || 1), 0)); setBump(true); setTimeout(() => setBump(false), 300); }; window.addEventListener('samelis-cart-updated', sync); window.addEventListener('storage', sync); return () => { window.removeEventListener('samelis-cart-updated', sync); window.removeEventListener('storage', sync); }; }, [])
 
   const search = (e) => {
     e.preventDefault()
@@ -81,7 +83,7 @@ export default function Header() {
             <Link to="/cart" aria-label={`Cart, ${cartCount} items`} className="relative rounded-full p-2 text-slate-700 hover:bg-slate-100">
               <Icon name="cart" />
               {cartCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-blue-600 px-1 text-xs font-semibold text-white">{cartCount}</span>
+                <span style={{ transform: bump ? 'scale(1.35)' : 'scale(1)', transition: 'transform 0.2s' }} className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-blue-600 px-1 text-xs font-semibold text-white">{cartCount}</span>
               )}
             </Link>
 
@@ -128,3 +130,5 @@ export default function Header() {
     </>
   )
 }
+
+
