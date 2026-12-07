@@ -68,3 +68,8 @@
 /* KILL STUCK PRELOADER / SPLASH - hide any full-screen logo overlay */
 .preloader, .preloader-wrapper, .splash, .splash-screen, .loader-screen, .intro, .loading-screen { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; height: 0 !important; }
 img[src*="logo.png"]:not(.header-logo-img) { display: none !important; }
+
+/* FIX HERO BG - hero-bg.jpg is actually the logo, remove it */
+.hero { background-image: linear-gradient(180deg, #0f172a 0%, #1e293b 100%) !important; background-size: auto !important; background-color: #0f172a !important; }
+.hero-title { color: #fff !important; }
+.hero-sub { color: #e5e7eb !important; }
