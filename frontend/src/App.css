@@ -64,3 +64,7 @@
 .header-inner { height: 64px !important; }
 .hero img { display: none !important; }
 .hero { min-height: 320px !important; }
+
+/* KILL STUCK PRELOADER / SPLASH - hide any full-screen logo overlay */
+.preloader, .preloader-wrapper, .splash, .splash-screen, .loader-screen, .intro, .loading-screen { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; height: 0 !important; }
+img[src*="logo.png"]:not(.header-logo-img) { display: none !important; }
