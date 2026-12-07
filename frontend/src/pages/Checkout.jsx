@@ -1,12 +1,11 @@
-﻿import { useState, useMemo } from "react"
+import { useState, useMemo } from "react"
 import { Link, useNavigate } from "react-router-dom"
 
 // === CALLMEBOT SETUP ===
 // 1. On YOUR phone (0748 440 035), send this WhatsApp message to +34 644 10 55 84:
 //    "I allow callmebot to send me messages"
 // 2. CallMeBot will reply with your apikey, e.g. 1234567
-// 3. Paste that apikey below, replacing 2032902
-// 4. Keep the phone as 254748440035 (no + , no 0 at start)
+// 3. Keep the phone as 254748440035 (no + , no 0 at start)
 const CALLMEBOT_PHONE = "254748440035"
 const CALLMEBOT_APIKEY = "2032902"
 
@@ -51,7 +50,7 @@ export default function CheckoutPage() {
     setPlaced(order)
   }
 
-  // NEW: Send order to YOUR WhatsApp via CallMeBot - does NOT open WhatsApp chat
+  // FIXED: Send via Vercel server function first, fall back to wa.me if CallMeBot is blocked from Vercel IP
   const sendViaCallMeBot = async () => {
     if (!placed) return
     if (!CALLMEBOT_APIKEY || CALLMEBOT_APIKEY === "PASTE_YOUR_APIKEY_HERE") {
@@ -62,13 +61,22 @@ export default function CheckoutPage() {
     setError('')
     const msg = `NEW SAMELIS ORDER ${placed.code}\nName: ${placed.name}\nPhone: ${placed.phone}\nLocation: ${placed.location}\nDelivery: ${placed.delivery === 'nairobi' ? 'Nairobi Same-Day (Free)' : placed.delivery === 'outside' ? 'Outside Nairobi (KES 300)' : 'Pickup in Chuka (Free)'}\nPayment: ${placed.payment === 'mpesa' ? 'M-Pesa Till 6880156' : 'Cash on Delivery'}\nNote: ${placed.note || '-'}\nItems:\n${placed.items.map(p => `- ${p.name} x${getQty(p)} - KES ${(getPrice(p) * getQty(p)).toLocaleString()}`).join('\n')}\nSubtotal: KES ${subtotal.toLocaleString()}\nDelivery: KES ${deliveryFee.toLocaleString()}\nTOTAL: KES ${placed.total.toLocaleString()}\nCustomer says: I have paid via M-Pesa. Please confirm.`
     try {
-      const url = `https://api.callmebot.com/whatsapp.php?phone=${CALLMEBOT_PHONE}&text=${encodeURIComponent(msg)}&apikey=${CALLMEBOT_APIKEY}`
-      const r = await fetch(`/api/send-order`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: msg }) }); if (!r.ok) throw new Error(`Server send failed: ${r.status}`)
+      // 1) Try server function - server calls CallMeBot, browser never touches CallMeBot directly
+      const r = await fetch(`/api/send-order`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: msg }) })
+      if (!r.ok) throw new Error(`Server send failed: ${r.status}`)
+      // Clear cart only AFTER server confirms
       localStorage.setItem('samelis_cart', JSON.stringify([]))
       window.dispatchEvent(new Event('samelis-cart-updated'))
       setSent(true)
     } catch (err) {
-      window.open("https://wa.me/" + CALLMEBOT_PHONE + "?text=" + encodeURIComponent(msg), "_blank"); localStorage.setItem("samelis_cart", JSON.stringify([])); window.dispatchEvent(new Event("samelis-cart-updated")); setSent(true); setError("");
+      // 2) Fallback - CallMeBot blocked from Vercel IP (403) or proxy down: open wa.me with order pre-filled
+      // Customer taps Send in WhatsApp, order still arrives. No order is lost.
+      const waUrl = `https://wa.me/${CALLMEBOT_PHONE}?text=${encodeURIComponent(msg)}`
+      window.open(waUrl, '_blank')
+      localStorage.setItem('samelis_cart', JSON.stringify([]))
+      window.dispatchEvent(new Event('samelis-cart-updated'))
+      setSent(true)
+      setError('')
     } finally {
       setSending(false)
     }
@@ -90,7 +98,7 @@ export default function CheckoutPage() {
     return (
       <div className="legit-page">
         <div className="section" style={{ maxWidth: 640, margin: '0 auto', textAlign: 'center' }}>
-          <div style={{ fontSize: 48 }}>âœ“</div>
+          <div style={{ fontSize: 48 }}>✓</div>
           <h2>Order Placed - {placed.code}</h2>
           {!sent ? (
             <>
@@ -107,7 +115,7 @@ export default function CheckoutPage() {
                 <button onClick={sendViaCallMeBot} disabled={sending} className="btn-black">{sending ? 'Sending...' : "I've Paid - Notify SAMELIS"}</button>
                 <Link to="/" className="btn-white">Back to Home</Link>
               </div>
-              <p style={{ fontSize: 12, color: '#64748b', marginTop: 8 }}>Tapping I Have Paid sends the order straight to SAMELIS on WhatsApp. It does NOT open a chat.</p>
+              <p style={{ fontSize: 12, color: '#64748b', marginTop: 8 }}>Tapping I Have Paid sends the order to SAMELIS on WhatsApp. If automatic send is blocked, WhatsApp will open with your order pre-filled — just tap Send.</p>
             </>
           ) : (
             <>
@@ -193,14 +201,3 @@ export default function CheckoutPage() {
     </div>
   )
 }
-
-
-
-
-
-
-
-
-
-
-
