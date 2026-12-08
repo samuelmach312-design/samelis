@@ -24,6 +24,8 @@ const PRODUCTS = [
 ]
 
 function Home() {
+  const [filter, setFilter] = useState('All')
+  const shown = filter === 'All' ? PRODUCTS : PRODUCTS.filter(p => p.cat === filter)
   const addToCart = (p) => {
     const cart = JSON.parse(localStorage.getItem('samelis_cart') || '[]')
     localStorage.setItem('samelis_cart', JSON.stringify([...cart, p]))
@@ -53,16 +55,16 @@ function Home() {
 
       {/* Categories */}
       <div className="section">
-        <div className="section-head"><h2>Shop by Category</h2><span>Tap a category to see sub-categories</span></div><div className="cat-grid"><details className="cat"><summary>Menswear</summary><p>Sneakers | Boots | Slides | Belts | Shirts | Jackets</p></details><details className="cat"><summary>Kitchenware</summary><p>Cookware | Utensils | Storage | Kettles | Plates</p></details><details className="cat"><summary>Electronics</summary><p>Phones | Audio | Earbuds | Chargers | TVs</p></details></div>
+        <div className="section-head"><h2>Shop by Category</h2><span>Tap a category to see sub-categories</span></div><div className="cat-grid"><div className="cat" style={{ display: 'block' }}><b>Menswear</b><div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>{['Sneakers','Boots','Slides','Belts','Shirts','Jackets'].map(s => <button key={s} onClick={() => { setFilter(s); document.getElementById('products').scrollIntoView({ behavior: 'smooth' }) }} style={{ background: '#fff', color: '#0f172a', padding: '4px 10px', borderRadius: 999, fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer' }}>{s}</button>)}</div></div><div className="cat" style={{ display: 'block' }}><b>Kitchenware</b><div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>{['Cookware','Utensils','Storage','Kettles','Plates'].map(s => <button key={s} onClick={() => { setFilter(s); document.getElementById('products').scrollIntoView({ behavior: 'smooth' }) }} style={{ background: '#fff', color: '#0f172a', padding: '4px 10px', borderRadius: 999, fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer' }}>{s}</button>)}</div></div><div className="cat" style={{ display: 'block' }}><b>Electronics</b><div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>{['Phones','Audio','Earbuds','Chargers','TVs'].map(s => <button key={s} onClick={() => { setFilter(s); document.getElementById('products').scrollIntoView({ behavior: 'smooth' }) }} style={{ background: '#fff', color: '#0f172a', padding: '4px 10px', borderRadius: 999, fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer' }}>{s}</button>)}</div></div></div>
         <div className="cat-grid">
         </div>
       </div>
 
       {/* Products */}
       <div className="section">
-        <div className="section-head"><h2>Best Sellers • SAMELIS Picks</h2><Link to="/products" className="view-all">View all →</Link></div>
-        <div className="product-grid">
-          {PRODUCTS.map(p => (
+        <div id="products" className="section-head"><h2>Best Sellers • SAMELIS Picks</h2><Link to="/products" className="view-all">View all →</Link></div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}><span style={{ fontSize: 13, fontWeight: 700 }}>Showing: {filter}</span>{filter !== 'All' && <button onClick={() => setFilter('All')} style={{ padding: '4px 12px', borderRadius: 999, border: 'none', background: '#0f172a', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>Show All ×</button>}</div><div className="product-grid">
+          {shown.map(p => (
             <div key={p.id} className="product-card">
               <div className="p-img-wrap">
                 <img src={p.img} alt={p.name} className="p-img" />
@@ -94,6 +96,8 @@ export default function App(){
     </BrowserRouter></AuthProvider>
   )
 }
+
+
 
 
 
