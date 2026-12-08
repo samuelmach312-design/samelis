@@ -3,12 +3,24 @@ import CheckoutPage from "./pages/Checkout"; import LoginPage from "./pages/Logi
 import "./App.css"
 
 const PRODUCTS = [
-  { id: 1, name: "Nike Air Zoom Flyknit - Maroon", price: 3999, oldPrice: 5499, cat: "Sneakers", img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80&auto=format&fit=crop" },
-  { id: 2, name: "Adidas UltraBoost - Black", price: 4499, oldPrice: 5999, cat: "Running", img: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=800&q=80&auto=format&fit=crop" },
-  { id: 3, name: "Official Leather Chelsea Boot", price: 5500, oldPrice: 7000, cat: "Boots", img: "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?w=800&q=80&auto=format&fit=crop" },
-  { id: 4, name: "Classic Slides - Comfort", price: 1499, oldPrice: 1999, cat: "Slides", img: "https://images.unsplash.com/photo-1603808033192-082d6919d3e1?w=800&q=80&auto=format&fit=crop" },
-  { id: 5, name: "Leather Belt - Genuine", price: 999, oldPrice: 1499, cat: "Belts", img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80&auto=format&fit=crop" },
-  { id: 6, name: "Air Max Sneaker - White", price: 3799, oldPrice: 4999, cat: "Sneakers", img: "https://images.unsplash.com/photo-1543508282-6319a3e2621f?w=800&q=80&auto=format&fit=crop" }, { id: 7, name: "Mens Casual Shirt", price: 1999, oldPrice: 2999, cat: "Menswear", img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab" }, { id: 8, name: "Non-Stick Cookware Set", price: 4999, oldPrice: 6999, cat: "Kitchenware", img: "https://images.unsplash.com/photo-1585515320310-259814833e62" }, { id: 9, name: "Wireless Earbuds", price: 2499, oldPrice: 3499, cat: "Electronics", img: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df" },
+  { id: 1, name: "【entity-Nike¦canonical_name=Nike】 Air Zoom Flyknit - Maroon", price: 3999, oldPrice: 5499, cat: "Sneakers", img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80&auto=format&fit=crop" },
+  { id: 2, name: "【entity-Adidas¦canonical_name=Adidas】 UltraBoost - Black", price: 4499, oldPrice: 5999, cat: "Sneakers", img: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=800&q=80&auto=format&fit=crop" },
+  { id: 3, name: "Air Max Sneaker - White", price: 3799, oldPrice: 4999, cat: "Sneakers", img: "https://images.unsplash.com/photo-1543508282-6319a3e2621f?w=800&q=80&auto=format&fit=crop" },
+  { id: 4, name: "Official Leather Chelsea Boot", price: 5500, oldPrice: 7000, cat: "Boots", img: "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?w=800&q=80&auto=format&fit=crop" },
+  { id: 5, name: "Classic Slides - Comfort", price: 1499, oldPrice: 1999, cat: "Slides", img: "https://images.unsplash.com/photo-1603808033192-082d6919d3e1?w=800&q=80&auto=format&fit=crop" },
+  { id: 6, name: "Leather Belt - Genuine", price: 999, oldPrice: 1499, cat: "Belts", img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80&auto=format&fit=crop" },
+  { id: 7, name: "Mens Casual Shirt - White", price: 1999, oldPrice: 2999, cat: "Shirts", img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&q=80&auto=format&fit=crop" },
+  { id: 8, name: "Mens Denim Jacket - Blue", price: 3499, oldPrice: 4999, cat: "Jackets", img: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800&q=80&auto=format&fit=crop" },
+  { id: 9, name: "Non-Stick Cookware Set - 5pc", price: 4999, oldPrice: 6999, cat: "Cookware", img: "https://images.unsplash.com/photo-1585515320310-259814833e62?w=800&q=80&auto=format&fit=crop" },
+  { id: 10, name: "Kitchen Knife Set - 6pc", price: 2499, oldPrice: 3499, cat: "Utensils", img: "https://images.unsplash.com/photo-1593618998160-e34014e67546?w=800&q=80&auto=format&fit=crop" },
+  { id: 11, name: "Food Storage Containers - 8pc", price: 1799, oldPrice: 2499, cat: "Storage", img: "https://images.unsplash.com/photo-1584589167171-541ce45f1eea?w=800&q=80&auto=format&fit=crop" },
+  { id: 12, name: "Electric Kettle - 1.7L", price: 2999, oldPrice: 3999, cat: "Appliances", img: "https://images.unsplash.com/photo-1594213114663-d94db9b17125?w=800&q=80&auto=format&fit=crop" },
+  { id: 13, name: "Wireless Earbuds - Black", price: 2499, oldPrice: 3499, cat: "Audio", img: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=800&q=80&auto=format&fit=crop" },
+  { id: 14, name: "Bluetooth Speaker - Portable", price: 3299, oldPrice: 4499, cat: "Audio", img: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=800&q=80&auto=format&fit=crop" },
+  { id: 15, name: "Smart Watch - Fitness", price: 4999, oldPrice: 6999, cat: "Accessories", img: "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=800&q=80&auto=format&fit=crop" },
+  { id: 16, name: "Phone Charger - Fast 25W", price: 1299, oldPrice: 1999, cat: "Accessories", img: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=800&q=80&auto=format&fit=crop" },
+  { id: 17, name: "Wireless Headphones - Over Ear", price: 3999, oldPrice: 5499, cat: "Audio", img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80&auto=format&fit=crop" },
+  { id: 18, name: "LED Desk Lamp - USB", price: 1499, oldPrice: 2199, cat: "Home", img: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=800&q=80&auto=format&fit=crop" },
 ]
 
 function Home() {
@@ -82,6 +94,7 @@ export default function App(){
     </BrowserRouter></AuthProvider>
   )
 }
+
 
 
 
