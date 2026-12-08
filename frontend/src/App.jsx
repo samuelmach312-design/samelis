@@ -1,4 +1,5 @@
-﻿import { BrowserRouter, Routes, Route, Link } from "react-router-dom"
+﻿import { useState } from "react"
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom"
 import CheckoutPage from "./pages/Checkout"; import LoginPage from "./pages/Login"; import SignupPage from "./pages/Signup"; import CartPage from "./pages/Cart"; import Header from "./components/Header"; import Preloader from "./components/Preloader"; import { AuthProvider } from "./context/AuthContext";
 import "./App.css"
 
@@ -96,6 +97,7 @@ export default function App(){
     </BrowserRouter></AuthProvider>
   )
 }
+
 
 
 
