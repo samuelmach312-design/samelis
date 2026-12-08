@@ -27,7 +27,8 @@ export default function Header() {
   const [account, setAccount] = useState(false)
   const [q, setQ] = useState('')
   const navigate = useNavigate()
-  const user = read('samelis_user', null)
+  const [user, setUser] = useState(() => read('samelis_user', null))
+  useEffect(() => { const syncUser = () => setUser(read('samelis_user', null)); window.addEventListener('samelis-user-updated', syncUser); window.addEventListener('storage', syncUser); return () => { window.removeEventListener('samelis-user-updated', syncUser); window.removeEventListener('storage', syncUser); }; }, [])
   const [cartCount, setCartCount] = useState(() => read('samelis_cart', []).reduce((s, x) => s + (x.qty || 1), 0))
   const [bump, setBump] = useState(false)
   useEffect(() => { const sync = () => { setCartCount(read('samelis_cart', []).reduce((s, x) => s + (x.qty || 1), 0)); setBump(true); setTimeout(() => setBump(false), 300); }; window.addEventListener('samelis-cart-updated', sync); window.addEventListener('storage', sync); return () => { window.removeEventListener('samelis-cart-updated', sync); window.removeEventListener('storage', sync); }; }, [])
@@ -130,5 +131,6 @@ export default function Header() {
     </>
   )
 }
+
 
 

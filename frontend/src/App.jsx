@@ -1,5 +1,5 @@
 ﻿import { BrowserRouter, Routes, Route, Link } from "react-router-dom"
-import CheckoutPage from "./pages/Checkout"; import CartPage from "./pages/Cart"; import Header from "./components/Header"
+import CheckoutPage from "./pages/Checkout"; import LoginPage from "./pages/Login"; import SignupPage from "./pages/Signup"; import CartPage from "./pages/Cart"; import Header from "./components/Header"; import { AuthProvider } from "./context/AuthContext";
 import "./App.css"
 
 const PRODUCTS = [
@@ -76,12 +76,14 @@ function Home() {
 
 export default function App(){
   return (
-    <BrowserRouter>
+    <AuthProvider><BrowserRouter>
       <Header />
-      <Routes><Route path="/" element={<Home />} /><Route path="/products" element={<Home />} /><Route path="/cart" element={<CartPage />} /><Route path="/checkout" element={<CheckoutPage />} /><Route path="/orders" element={<CartPage />} /><Route path="/contact" element={<Home />} /><Route path="*" element={<Home />} /></Routes>
-    </BrowserRouter>
+      <Routes><Route path="/" element={<Home />} /><Route path="/products" element={<Home />} /><Route path="/cart" element={<CartPage />} /><Route path="/checkout" element={<CheckoutPage />} /><Route path="/orders" element={<CartPage />} /><Route path="/contact" element={<Home />} /><Route path="/login" element={<LoginPage />} /><Route path="/signup" element={<SignupPage />} /><Route path="*" element={<Home />} /></Routes>
+    </BrowserRouter></AuthProvider>
   )
 }
+
+
 
 
 
