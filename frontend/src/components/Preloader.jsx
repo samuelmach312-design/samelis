@@ -16,17 +16,17 @@ export default function Preloader() {
   }, [])
   if (!show) return null
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#ffffff', display: 'grid', placeItems: 'center', opacity: fade ? 0 : 1, transform: fade ? 'scale(1.02)' : 'scale(1)', transition: 'opacity 0.3s ease, transform 0.3s ease', pointerEvents: fade ? 'none' : 'auto' }}>
-      <div style={{ textAlign: 'center', width: 'min(320px, 86vw)' }}>
-        <div style={{ width: 64, height: 64, margin: '0 auto', borderRadius: 18, background: '#0f172a', display: 'grid', placeItems: 'center', color: '#fff', fontSize: 30, fontWeight: 900, letterSpacing: -1, boxShadow: '0 12px 30px rgba(15,23,42,0.25)' }}>S</div>
-        <div style={{ marginTop: 16, fontSize: 26, fontWeight: 900, letterSpacing: 4, color: '#0f172a' }}>SAMELIS</div>
-        <div style={{ marginTop: 4, fontSize: 11, letterSpacing: 2.5, color: '#64748b', fontWeight: 700 }}>TRUSTED LIKE FAMILY</div>
-        <div style={{ marginTop: 22, height: 4, background: '#f1f5f9', borderRadius: 999, overflow: 'hidden' }}>
-          <div style={{ width: progress + '%', height: '100%', background: '#0f172a', borderRadius: 999, transition: 'width 0.1s linear' }} />
+    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'linear-gradient(160deg, #0A1A3F 0%, #122A5E 55%, #0B1F4A 100%)', display: 'grid', placeItems: 'center', opacity: fade ? 0 : 1, transform: fade ? 'scale(1.02)' : 'scale(1)', transition: 'opacity 0.3s ease, transform 0.3s ease', pointerEvents: fade ? 'none' : 'auto' }}>
+      <div style={{ textAlign: 'center', width: 'min(340px, 86vw)' }}>
+        <div style={{ width: 72, height: 72, margin: '0 auto', borderRadius: 20, background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.22)', backdropFilter: 'blur(8px)', display: 'grid', placeItems: 'center', color: '#fff', fontSize: 34, fontWeight: 900, letterSpacing: -1, boxShadow: '0 16px 40px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.08)' }}>S</div>
+        <div style={{ marginTop: 18, fontSize: 28, fontWeight: 900, letterSpacing: 5, color: '#fff' }}>SAMELIS</div>
+        <div style={{ marginTop: 6, fontSize: 11, letterSpacing: 3, color: '#93C5FD', fontWeight: 700 }}>TRUSTED LIKE FAMILY</div>
+        <div style={{ marginTop: 24, height: 4, background: 'rgba(255,255,255,0.15)', borderRadius: 999, overflow: 'hidden' }}>
+          <div style={{ width: progress + '%', height: '100%', background: 'linear-gradient(90deg, #60A5FA, #FBBF24)', borderRadius: 999, transition: 'width 0.1s linear' }} />
         </div>
-        <div style={{ marginTop: 10, fontSize: 12, color: '#64748b', fontWeight: 500 }}>Loading your store... {progress}%</div>
-        <div style={{ marginTop: 18, display: 'flex', justifyContent: 'center', gap: 12, fontSize: 11, fontWeight: 700, color: '#334155', flexWrap: 'wrap' }}>
-          <span>100% Genuine</span><span style={{ color: '#cbd5e1' }}>|</span><span>Same-day Nairobi</span><span style={{ color: '#cbd5e1' }}>|</span><span>Till 6880156</span>
+        <div style={{ marginTop: 10, fontSize: 12, color: '#BFDBFE', fontWeight: 500 }}>Loading your store... {progress}%</div>
+        <div style={{ marginTop: 20, display: 'flex', justifyContent: 'center', gap: 12, fontSize: 11, fontWeight: 700, color: '#E0E7FF', flexWrap: 'wrap' }}>
+          <span>100% Genuine</span><span style={{ color: 'rgba(255,255,255,0.3)' }}>|</span><span>Same-day Nairobi</span><span style={{ color: 'rgba(255,255,255,0.3)' }}>|</span><span>Till 6880156</span>
         </div>
       </div>
     </div>
